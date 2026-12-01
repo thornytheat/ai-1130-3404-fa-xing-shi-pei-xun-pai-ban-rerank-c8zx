@@ -1,0 +1,37 @@
+{
+  "day": 10,
+  "applications": [
+    {
+      "id": "AN",
+      "shop": "West",
+      "expires": 10,
+      "wait": 9,
+      "gap": 4,
+      "station": "cut"
+    },
+    {
+      "id": "BO",
+      "shop": "West",
+      "expires": 14,
+      "wait": 8,
+      "gap": 5,
+      "station": "cut"
+    },
+    {
+      "id": "CA",
+      "shop": "North",
+      "expires": 15,
+      "wait": 7,
+      "gap": 3,
+      "station": "cut"
+    }
+  ],
+  "stations": [
+    {
+      "kind": "cut",
+      "seats": 2
+    }
+  ],
+  "per_shop": 1,
+  "minimum": 2
+}
