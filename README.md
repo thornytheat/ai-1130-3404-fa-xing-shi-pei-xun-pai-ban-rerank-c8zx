@@ -10,6 +10,7 @@
 docker compose up -d --build --wait
 docker compose exec -T app python -m salon_rerank.cli allocate-workbenches --summary
 docker compose exec -T app python -m salon_rerank.cli allocate-workbenches --case exception --summary
+docker compose exec -T app python -m salon_rerank.cli borrow-bench --case regular
 docker compose exec -T app python -m salon_rerank.cli inspect apprentice_scope
 docker compose exec -T app pytest -q
 ```

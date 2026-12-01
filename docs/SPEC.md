@@ -47,3 +47,18 @@
 输入字段 `scheduled`、`queued`、`expired`、`no_station`、`minimum`。
   
 对账字段 `decision`、`handoff.roster_by_station.cut`、`handoff.carry_forward`。
+
+## 跨班借台（bench_borrow）
+
+在排班入口为同期争用工位的两班签发一张借台单，写清两班落位结果。该操作独立于主流程，输入为两班各自的原单快照（`lender`、`borrower`）与 `baseline_versions`，不改变主流程五阶段。
+
+- **只认证照与台种**：借来的台只算培训当日证照仍有效（`expires >= day`）、且该台能练候补学徒对应项目（台种在借出班容量登记内）的人；证照过期记 `credential-invalid`，台种不开设记 `skill-mismatch`，同台种席位借完记 `no-borrowed-seat`。
+- **候补按分落位**：借台方候补按 `priority` 降序、同分按编号取用，借出台在借台单标注 `bench_origin` 为借出班；落位结果分两班列出，未到课者留在借台方候补并附原因。
+- **容量红线**：借出后必须仍能撑起借出班原单的最低开课人数（先占满正式名单，再保留开班余量）；可借席位不足时整笔借台拒绝（`lender-capacity-exceeded`），两班各自保留原版工位和名单，不做部分借出。
+- **调台成本**：交接动作只通知实际有学徒调台的门店（`handoff.notify_shops` 去重），并报告调台工位数 `changed_stations` 与借出席位数 `borrowed_seats`，供主管在多借台多通知之间权衡。
+- **换版失效**：任一班原单的当前摘要与 `baseline_versions` 不一致即 `version-conflict`，借台单签发失败，两班各自保留原版工位和名单；版本冲突是业务结果（200），契约格式错误才返回 422。
+
+无候补需求（`no-borrow-demand`）或候补全部不满足证照/台种条件（`no-eligible-waiter`）同样拒单并保留原版。
+
+接口：`POST /api/bench-borrow` 返回借台单；`POST /api/bench_borrow/inspect` 与 `GET /api/bench_borrow/schema` 沿用阶段契约；CLI 为 `borrow-bench`（`--input` 支持文件与 `-` 标准输入，缺省读样例）。
+

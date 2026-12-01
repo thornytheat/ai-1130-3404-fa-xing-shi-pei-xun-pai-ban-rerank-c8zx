@@ -3,6 +3,10 @@ import json
 import os
 
 SCENARIOS = {"regular": "salon_rerank.json", "exception": "salon_rerank_exception.json"}
+BORROW_SCENARIOS = {
+    "regular": "bench_borrow.json",
+    "exception": "bench_borrow_exception.json",
+}
 LOCAL_CASES = Path(__file__).resolve().parents[2] / "sample_data"
 MAX_DOCUMENT_CHARS = 1_000_000
 
@@ -48,5 +52,13 @@ def read_scenario(name):
     filename = SCENARIOS.get(name)
     if filename is None:
         raise DocumentError(f"找不到业务单据 {name}")
+    sample_dir = Path(os.environ.get("CASE_DATA_DIR") or LOCAL_CASES)
+    return read_file(sample_dir / filename)
+
+
+def read_borrow_scenario(name):
+    filename = BORROW_SCENARIOS.get(name)
+    if filename is None:
+        raise DocumentError(f"找不到借台单据 {name}")
     sample_dir = Path(os.environ.get("CASE_DATA_DIR") or LOCAL_CASES)
     return read_file(sample_dir / filename)

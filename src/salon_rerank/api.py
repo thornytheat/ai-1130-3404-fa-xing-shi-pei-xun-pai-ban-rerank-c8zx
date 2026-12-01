@@ -4,6 +4,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, JsonValue
 
+from .bench_borrow import service as bench_borrow
 from .comparison import compare
 from .documents import DocumentError, read_scenario
 from .receipt import verify
@@ -22,6 +23,20 @@ async def report_error(_, error):
     return JSONResponse(
         status_code=404 if error.code == "UNKNOWN_STAGE" else 422,
         content={"detail": error.payload},
+    )
+
+
+@app.exception_handler(bench_borrow.StageInputError)
+async def report_bench_borrow_error(_, error):
+    return JSONResponse(
+        status_code=422,
+        content={
+            "detail": {
+                "code": "STAGE_INPUT_REJECTED",
+                "stage": error.stage,
+                "fields": error.fields,
+            }
+        },
     )
 
 
@@ -75,3 +90,21 @@ for stage, service in STAGES.items():
     app.add_api_route(
         f"/api/{stage}/inspect", read_stage(stage), methods=["POST"], tags=[stage]
     )
+
+
+app.add_api_route(
+    "/api/bench_borrow/schema",
+    bench_borrow.schema,
+    methods=["GET"],
+    tags=["bench_borrow"],
+)
+
+
+@app.post("/api/bench_borrow/inspect", tags=["bench_borrow"])
+def inspect_bench_borrow(document: dict[str, dict[str, JsonValue] | None]):
+    return bench_borrow.inspect(document.get("values"))
+
+
+@app.post("/api/bench-borrow", tags=["bench_borrow"])
+def issue_bench_borrow(document: dict[str, JsonValue]):
+    return bench_borrow.execute(document)

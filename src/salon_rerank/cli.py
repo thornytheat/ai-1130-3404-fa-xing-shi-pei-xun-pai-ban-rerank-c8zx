@@ -3,8 +3,15 @@ from pathlib import Path
 import json
 import sys
 
+from .bench_borrow import service as bench_borrow
 from .comparison import compare
-from .documents import SCENARIOS, read_file, read_scenario, read_stream
+from .documents import (
+    SCENARIOS,
+    read_borrow_scenario,
+    read_file,
+    read_scenario,
+    read_stream,
+)
 from .receipt import verify
 from .workflow import STAGES, WorkflowError, probe, run
 
@@ -38,6 +45,10 @@ def parser():
     amend = sub.add_parser("compare")
     amend.add_argument("original", type=Path)
     amend.add_argument("amendment", type=Path)
+    borrow = sub.add_parser("borrow-bench", help="为同期争用工位的两班签发借台单")
+    borrow_source = borrow.add_mutually_exclusive_group()
+    borrow_source.add_argument("--case", choices=("regular", "exception"), default="regular")
+    borrow_source.add_argument("--input")
     return cli
 
 
@@ -53,6 +64,14 @@ def main(argv=None):
                 )
             case "compare":
                 result = compare(read_file(task.original), read_file(task.amendment))
+            case "borrow-bench":
+                result = bench_borrow.inspect(
+                    read_stream(sys.stdin)
+                    if task.input == "-"
+                    else read_file(Path(task.input))
+                    if task.input
+                    else read_borrow_scenario(task.case)
+                )
             case "verify":
                 result = verify(
                     read_file(task.receipt),
@@ -60,7 +79,16 @@ def main(argv=None):
                 )
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
     except (ValueError, TypeError, KeyError) as exc:
-        problem = exc.payload if isinstance(exc, WorkflowError) else str(exc)
+        if isinstance(exc, WorkflowError):
+            problem = exc.payload
+        elif isinstance(exc, bench_borrow.StageInputError):
+            problem = {
+                "code": "STAGE_INPUT_REJECTED",
+                "stage": exc.stage,
+                "fields": exc.fields,
+            }
+        else:
+            problem = str(exc)
         print(json.dumps({"error": problem}, ensure_ascii=False), file=sys.stderr)
         return 2
     return int(task.command == "verify" and not result["valid"])

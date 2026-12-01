@@ -1,0 +1,146 @@
+{
+  "lender": {
+    "shift_id": "shift-A",
+    "day": 20,
+    "minimum": 2,
+    "capacity_rows": [
+      {
+        "station": "cut",
+        "seats": 5
+      },
+      {
+        "station": "perm",
+        "seats": 3
+      }
+    ],
+    "scheduled": [
+      {
+        "id": "A1",
+        "shop": "West",
+        "station": "cut",
+        "priority": 31
+      },
+      {
+        "id": "A2",
+        "shop": "North",
+        "station": "cut",
+        "priority": 28
+      },
+      {
+        "id": "A3",
+        "shop": "East",
+        "station": "perm",
+        "priority": 20
+      }
+    ],
+    "queued": [],
+    "qualified": [
+      {
+        "id": "A1",
+        "expires": 25,
+        "station": "cut"
+      },
+      {
+        "id": "A2",
+        "expires": 22,
+        "station": "cut"
+      },
+      {
+        "id": "A3",
+        "expires": 30,
+        "station": "perm"
+      }
+    ]
+  },
+  "borrower": {
+    "shift_id": "shift-B",
+    "day": 20,
+    "minimum": 2,
+    "capacity_rows": [
+      {
+        "station": "dye",
+        "seats": 2
+      }
+    ],
+    "scheduled": [
+      {
+        "id": "B1",
+        "shop": "South",
+        "station": "dye",
+        "priority": 29
+      },
+      {
+        "id": "B2",
+        "shop": "North",
+        "station": "dye",
+        "priority": 24
+      }
+    ],
+    "queued": [
+      {
+        "id": "B3",
+        "shop": "West",
+        "station": "cut",
+        "priority": 27,
+        "reason": "station-full"
+      },
+      {
+        "id": "B4",
+        "shop": "South",
+        "station": "cut",
+        "priority": 22,
+        "reason": "station-full"
+      },
+      {
+        "id": "B5",
+        "shop": "East",
+        "station": "perm",
+        "priority": 18,
+        "reason": "station-full"
+      },
+      {
+        "id": "B6",
+        "shop": "West",
+        "station": "cut",
+        "priority": 12,
+        "reason": "shop-limit"
+      }
+    ],
+    "qualified": [
+      {
+        "id": "B1",
+        "expires": 21,
+        "station": "dye"
+      },
+      {
+        "id": "B2",
+        "expires": 26,
+        "station": "dye"
+      },
+      {
+        "id": "B3",
+        "expires": 24,
+        "station": "cut"
+      },
+      {
+        "id": "B4",
+        "expires": 19,
+        "station": "cut"
+      },
+      {
+        "id": "B5",
+        "expires": 28,
+        "station": "perm"
+      },
+      {
+        "id": "B6",
+        "expires": 30,
+        "station": "cut"
+      }
+    ]
+  },
+  "baseline_versions": {
+    "shift-A": "e40a2d21be5c07eb8ef8fefa2149efef25928080af7aaebb151f166b3f8db3c3",
+    "shift-B": "d5980fbb5ad0c56316033c21c701fafe44cfcb209c2ce4bb91b53dad759382da"
+  }
+}
